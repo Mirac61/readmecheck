@@ -63,6 +63,15 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 	}
 	repository.Readme = readme
 	repository.ReadmeKnown = true
+	// Relative links belong to this checkout (a pull request adds files main
+	// does not have yet), so the checkout replaces the default branch's tree.
+	tree, err := github.LocalTree(".")
+	if err != nil {
+		fmt.Fprintf(stderr, "readmecheck: %v\n", err)
+		return 2
+	}
+	repository.Files = tree
+	repository.TreeKnown = true
 
 	report := rules.Analyze(ctx, repository, rules.Options{CheckExternalLinks: *externalLinks})
 	output := rules.ReportMarkdown(report)
